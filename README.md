@@ -81,12 +81,10 @@ Assistant.
 
 ### The icon
 
-Home Assistant fetches an integration's logo from `brands.home-assistant.io` by
-domain, not from the integration folder, so this one shows the generic puzzle
-piece until the artwork is submitted to
-[home-assistant/brands](https://github.com/home-assistant/brands). It is built
-and waiting in [brands/](brands/) — see the README there for the two commands
-and the pull request. Nothing needs releasing here once it is merged.
+The [artwork files](brands/) are separate from the integration. Their source
+images carry AI generation credentials. Review the [provenance and reuse
+limits](#ezviz-artwork) before submitting or distributing any artwork.
+The integration does not need these PNGs to operate.
 
 Then **Settings → Devices & services → Add integration → EZVIZ Doorbell** and
 sign in with the account the doorbell is registered to. If EZVIZ wants a two
@@ -449,9 +447,21 @@ reproduced byte for byte with `tools/make_icons.py` and Pillow 12.3.0.
 | icon-source.png | 1254 × 1254 | `c99f2d25ca120d83a9a43c2ea25ad81bcaa024ea5a552e2185c5cacb1e25a4ee` |
 | logo-source.png | 2172 × 724 | `fc9a8f15e9a1fbd373fd865505938fa8f0058fdbaed3af669ad098d233b9856f` |
 
-The repository records the resizing step, but the original supplier and
-reuse terms of the two source images are unconfirmed. Verify those terms
-and attribution requirements before any new submission or redistribution.
+Both source PNGs contain embedded C2PA manifests. The signed creation
+actions identify `gpt-image` version `2.0` and the source type
+`trainedAlgorithmicMedia`. The signing credential identifies OpenAI Media
+Service. These files should not be presented as official artwork supplied
+by EZVIZ.
+
+On 2026-12-22, `c2pa-python` 0.39.2 reported `Trusted` for both source
+files using the [C2PA signing and timestamp lists at revision 90b71b0](https://github.com/c2pa-org/conformance-public/tree/90b71b0a3f0ab04fa638175897bb3995cce47cc1/trust-list).
+The signatures and asset hashes validated. The reader also reported
+`timeStamp.untrusted` and `signingCredential.ocsp.skipped`. This check
+did not establish a trusted creation date or current revocation status.
+
+These findings concern the two source files. They do not identify the
+account holder or establish permission to use third-party marks. Verify
+reuse terms and attribution before any submission or redistribution.
 The integration is unofficial and the code license grants no trademark rights.
 
 ## License
