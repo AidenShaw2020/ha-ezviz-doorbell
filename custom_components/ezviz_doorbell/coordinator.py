@@ -198,6 +198,7 @@ class EzvizDoorbellCoordinator(DataUpdateCoordinator[dict[str, DeviceData]]):
         self._poll_now = asyncio.Event()
         self._burst_until = 0.0
         self._seen_messages: set[str] = set()
+        self._initial_messages: dict[tuple[str, str], None] = {}
         self._poll_primed = False
         self._recent: dict[str, float] = {}
         self._sensitivity_broken: set[str] = set()
@@ -486,6 +487,7 @@ class EzvizDoorbellCoordinator(DataUpdateCoordinator[dict[str, DeviceData]]):
         _LOGGER.debug("Push received: %s", msg)
 
         if self._settling():
+            self._remember_initial(serial, ext.get("msgId"))
             # EZVIZ delivers what it was holding as soon as the connection
             # opens, so the first thing heard after a restart or a reload is
             # usually the last thing that happened - hours ago, and already
@@ -579,6 +581,8 @@ class EzvizDoorbellCoordinator(DataUpdateCoordinator[dict[str, DeviceData]]):
             # when the cloud answers it with an empty list.
             if self._poll_primed and not self._settling():
                 await self._async_handle_polled(item)
+            else:
+                self._remember_initial(item.get("deviceSerial"), msg_id)
 
         if not self._poll_primed:
             _LOGGER.debug(
@@ -674,6 +678,14 @@ class EzvizDoorbellCoordinator(DataUpdateCoordinator[dict[str, DeviceData]]):
 
         return EVENT_ALARM, f"nothing recognised code {code} or {text!r}"
 
+    def _remember_initial(self, serial: str | None, msg_id: Any) -> None:
+        """Share the startup baseline between polling and MQTT reconnects."""
+        if not serial or not msg_id:
+            return
+        self._initial_messages[(serial, str(msg_id))] = None
+        if len(self._initial_messages) > 512:
+            self._initial_messages.pop(next(iter(self._initial_messages)))
+
     def _should_emit(self, serial: str, event_type: str, msg_id: Any) -> bool:
         """Return False when this event already went out by the other path."""
         now = time.monotonic()
@@ -701,7 +713,16 @@ class EzvizDoorbellCoordinator(DataUpdateCoordinator[dict[str, DeviceData]]):
         picture_url: str | None,
     ) -> None:
         """Record an event and tell the entities about it."""
-        if not self._should_emit(serial, event_type, attributes.get("msg_id")):
+        msg_id = attributes.get("msg_id")
+        if (
+            event_type == EVENT_MOTION
+            and msg_id
+            and (serial, str(msg_id)) in self._initial_messages
+        ):
+            _LOGGER.debug("Ignoring motion already present during startup")
+            return
+
+        if not self._should_emit(serial, event_type, msg_id):
             _LOGGER.debug(
                 "Skipping duplicate %s for %s, already delivered via the other path",
                 event_type,
