@@ -428,3 +428,5 @@ for credentials interactively and store nothing.
 ## License
 
 Apache-2.0.
+
+The [Apache 2.0 text](LICENSE) accompanies the integration. The vendored [pyezvizapi license](custom_components/ezviz_doorbell/vendor/pyezvizapi/LICENSE) stays with that library. No trademark rights are granted for EZVIZ branding.
