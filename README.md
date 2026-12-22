@@ -425,6 +425,35 @@ for credentials interactively and store nothing.
 - `make_icons.py` — resizes `assets/` into the four sizes [brands/](brands/)
   needs.
 
+## Third-party source verification
+
+The 23 files in `custom_components/ezviz_doorbell/vendor/pyezvizapi/` match
+[PyPI version 1.0.5.0](https://pypi.org/project/pyezvizapi/1.0.5.0/#files)
+byte for byte in both distributions, including the Apache license.
+Both packages supply identical copies as LICENSE and LICENSE.md and contain
+no separate NOTICE file. Recheck the comparison when updating the library.
+
+| Archive | SHA-256 |
+| --- | --- |
+| pyezvizapi-1.0.5.0-py3-none-any.whl | `334e0ad9b00f8c7dfd52aa1282d5d85aaca7d29cb1142214f2e8499c533ddb4f` |
+| pyezvizapi-1.0.5.0.tar.gz | `0f7346a10bedb3d000a1e4edc933ec34fdba1a41135e31c4fa8a962789d373a3` |
+
+### EZVIZ artwork
+
+The two [source images](https://github.com/AidenShaw2020/ha-ezviz-doorbell/tree/5eae790649abc2147fe123386a89ef91b5d41e41/assets)
+entered this repository in commit 5eae790. The four PNGs in [brands/](brands/) were
+reproduced byte for byte with `tools/make_icons.py` and Pillow 12.3.0.
+
+| Input | Pixels | SHA-256 |
+| --- | --- | --- |
+| icon-source.png | 1254 × 1254 | `c99f2d25ca120d83a9a43c2ea25ad81bcaa024ea5a552e2185c5cacb1e25a4ee` |
+| logo-source.png | 2172 × 724 | `fc9a8f15e9a1fbd373fd865505938fa8f0058fdbaed3af669ad098d233b9856f` |
+
+The repository records the resizing step, but the original supplier and
+reuse terms of the two source images are unconfirmed. Verify those terms
+and attribution requirements before any new submission or redistribution.
+The integration is unofficial and the code license grants no trademark rights.
+
 ## License
 
 Apache-2.0.
